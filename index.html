@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXECUTIVE FUNCTION OS // DECLASSIFIED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Courier New', monospace; }
+    .terminal { background: #000; border: 3px solid #00ff41; box-shadow: 0 0 40px rgba(0,255,65,0.4); }
+    .scanline { position: relative; }
+    .scanline::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(transparent 50%, rgba(0,255,65,0.05) 50%); background-size: 100% 4px; pointer-events: none; animation: scan 4s linear infinite; }
+    @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+    canvas { image-rendering: pixelated; background: #111; }
+  </style>
+</head>
+<body class="bg-black text-[#00ff41]">
+
+  <!-- HERO -->
+  <section class="min-h-screen flex items-center justify-center terminal scanline p-8">
+    <div class="max-w-4xl text-center">
+      <div class="text-xs tracking-[4px] mb-4">DECLASSIFIED // FIELD MANUAL v4.1</div>
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-none">YOUR SYSTEM ISN'T BROKEN.<br><span class="text-[#ff00ff]">YOU'RE JUST RUNNING THE WRONG SOFTWARE.</span></h1>
+      <a href="#analyzer" class="inline-block bg-[#00ff41] text-black px-12 py-5 text-2xl font-bold hover:bg-white transition">RUN LIVE SYSTEM SCAN →</a>
+    </div>
+  </section>
+
+  <!-- LIVE TEXT ANALYZER -->
+  <section id="analyzer" class="py-20 px-8 max-w-3xl mx-auto">
+    <h2 class="text-4xl font-bold mb-8">LIVE SYSTEM HEALTH SCAN</h2>
+    <p class="mb-8">Paste any text — journal entry, inner monologue, work email, self-talk. Watch the machine diagnose your installed system in real time.</p>
+    
+    <div class="terminal p-8">
+      <textarea id="textInput" rows="6" class="w-full bg-black border border-[#00ff41] p-4 text-[#00ff41] font-mono resize-y" placeholder="Paste text here..."></textarea>
+      <button onclick="analyzeText()" class="mt-6 bg-[#ff00ff] hover:bg-white text-black w-full py-6 text-xl font-bold">SCAN NEURAL LOG</button>
+    </div>
+
+    <div id="analysisResult" class="hidden terminal p-8 mt-8"></div>
+  </section>
+
+  <!-- PERCOLATION WITH HOOK -->
+  <section id="percolation" class="py-20 bg-zinc-950">
+    <div class="max-w-5xl mx-auto px-8">
+      <div class="mb-8">
+        <h2 class="text-4xl font-bold">THIS IS YOUR STRESS PERCOLATING</h2>
+        <p class="text-lg mt-4">Random “extraction hits” (p) flood your neural lattice. When clusters span top-to-bottom → phase transition = burnout / executive collapse. Exactly how corrupted systems hijack your Sequence Choreographer.</p>
+      </div>
+      
+      <div class="terminal p-4">
+        <div class="flex flex-col md:flex-row gap-8">
+          <div class="md:w-80 space-y-6">
+            <div>
+              <label class="block text-sm mb-2">EXTRACTION PRESSURE (p) — auto-set by your scan</label>
+              <input type="range" id="pSlider" min="0" max="100" value="59" class="w-full accent-[#00ff41]">
+              <div class="text-center text-3xl font-bold mt-2" id="pValue">0.59</div>
+            </div>
+            <button onclick="fillGrid()" class="bg-[#00ff41] text-black w-full py-4 font-bold">RUN SIM AT CURRENT p</button>
+          </div>
+          <canvas id="canvas" width="400" height="400" class="border border-[#00ff41]"></canvas>
+        </div>
+      </div>
+      <p class="text-xs text-center mt-6 opacity-70">Live demonstration • Your scan result will auto-load here</p>
+    </div>
+  </section>
+
+  <script>
+    // Tailwind
+    tailwind.config = { content: ["./**/*.{html,js}"] }
+
+    // ============== TEXT ANALYZER ==============
+    const frustrationWords = ["should", "must", "try harder", "can't", "overwhelmed", "stuck", "exhausted", "why me", "never enough", "always"];
+    const traumaWords = ["waiting", "other shoe", "afraid", "scared", "dread", "anxious"];
+    const codependentWords = ["they need", "help them", "make them", "please them", "others first"];
+    const hijackWords = ["crisis", "deadline", "last minute", "coffee", "stimulant", "just push"];
+
+    function analyzeText() {
+      const text = document.getElementById('textInput').value.toLowerCase();
+      if (!text) return alert("Paste something first");
+
+      let score = { academic: 0, trauma: 0, codependent: 0, hijack: 0 };
+
+      frustrationWords.forEach(w => { if (text.includes(w)) score.academic += 2; });
+      traumaWords.forEach(w => { if (text.includes(w)) score.trauma += 2; });
+      codependentWords.forEach(w => { if (text.includes(w)) score.codependent += 2; });
+      hijackWords.forEach(w => { if (text.includes(w)) score.hijack += 2; });
+
+      const maxScore = Math.max(...Object.values(score));
+      let type = "Solvable";
+      let pVal = 0.45;
+
+      if (maxScore > 6) {
+        if (score.trauma >= maxScore) { type = "TRAUMA INSTALLATION"; pVal = 0.72; }
+        else if (score.codependent >= maxScore) { type = "CODEPENDENT INSTALLATION"; pVal = 0.65; }
+        else if (score.hijack >= maxScore) { type = "EXECUTIVE HIJACK"; pVal = 0.81; }
+        else { type = "PARADOX / CORRUPTED"; pVal = 0.88; }
+      }
+
+      // Show result
+      const resultDiv = document.getElementById('analysisResult');
+      resultDiv.classList.remove('hidden');
+      resultDiv.innerHTML = `
+        <h3 class="text-3xl font-bold mb-4">SYSTEM CLASSIFICATION: ${type}</h3>
+        <p class="mb-6">Dopamine Sequence Choreographer under heavy extraction. Percolation risk: ${(pVal*100).toFixed(0)}%</p>
+        <button onclick="loadScanResult(${pVal});" class="bg-white text-black px-8 py-4 font-bold">SEE YOUR CASCADE LIVE ↑</button>
+      `;
+
+      // Auto-scroll to sim
+      document.getElementById('percolation').scrollIntoView({ behavior: "smooth" });
+    }
+
+    function loadScanResult(pVal) {
+      p = pVal;
+      document.getElementById('pSlider').value = Math.round(p * 100);
+      document.getElementById('pValue').textContent = p.toFixed(2);
+      fillGrid();
+    }
+
+    // ============== PERCOLATION SIM (same as before, shortened) ==============
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const SIZE = 50, CELL = canvas.width / SIZE;
+    let grid = Array(SIZE).fill().map(() => Array(SIZE).fill(0));
+    let p = 0.59;
+
+    function resetGrid() { grid = Array(SIZE).fill().map(() => Array(SIZE).fill(0)); draw(); }
+    function fillGrid() {
+      for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) grid[y][x] = Math.random() < p ? 1 : 0;
+      draw();
+      updateStats();
+    }
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          ctx.fillStyle = grid[y][x] ? '#00ff41' : '#111';
+          ctx.fillRect(x*CELL, y*CELL, CELL, CELL);
+        }
+      }
+    }
+    function updateStats() {
+      document.getElementById('pValue').textContent = p.toFixed(2);
+    }
+
+    document.getElementById('pSlider').addEventListener('input', e => {
+      p = parseFloat(e.target.value)/100;
+      document.getElementById('pValue').textContent = p.toFixed(2);
+    });
+
+    window.onload = () => { resetGrid(); };
+  </script>
+</body>
+</html>
